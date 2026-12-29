@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+# Native projects are generated in CI by `npx cap add` + scripts/patch-android.mjs
+/android/
+/ios/
+
+*.keystore
+*.jks
+.DS_Store

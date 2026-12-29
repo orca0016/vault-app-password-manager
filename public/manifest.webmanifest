@@ -1,0 +1,14 @@
+{
+  "name": "VaultApp",
+  "short_name": "VaultApp",
+  "description": "مدیریت رمز عبور شخصی، آفلاین و رمزنگاری‌شده",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b10",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

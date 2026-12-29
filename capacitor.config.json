@@ -1,0 +1,15 @@
+{
+  "appId": "app.vaultapp.personal",
+  "appName": "VaultApp",
+  "webDir": "out",
+  "backgroundColor": "#0b0b10",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}

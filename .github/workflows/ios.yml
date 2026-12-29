@@ -1,0 +1,52 @@
+name: Build iOS (unsigned, experimental)
+
+# Manual trigger only. Produces an UNSIGNED .ipa you can re-sign (AltStore, Sideloadly, or your own Apple account).
+on:
+  workflow_dispatch:
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+      - run: npx vitest run
+      - run: node scripts/build-web.mjs
+
+      - name: Generate native iOS project
+        run: |
+          test -f out/index.html
+          npx cap add ios
+          # Face ID usage description (required for biometrics)
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSFaceIDUsageDescription string 'VaultApp uses Face ID to unlock your vault.'" "$PLIST" || true
+          # App icon
+          ICON=$(find ios/App/App/Assets.xcassets/AppIcon.appiconset -name '*.png' | head -1)
+          if [ -n "$ICON" ] && [ -f resources/icon.png ]; then cp resources/icon.png "$ICON"; fi
+          npx cap sync ios
+
+      - name: Archive (no code signing)
+        run: |
+          WS=$(find ios/App -maxdepth 1 -name '*.xcworkspace' | head -1)
+          xcodebuild -workspace "$WS" -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive
+          mkdir -p dist/Payload
+          cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" dist/Payload/
+          (cd dist && zip -qry VaultApp-unsigned.ipa Payload && rm -rf Payload)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VaultApp-ios-unsigned
+          path: dist/*.ipa
+          if-no-files-found: error
